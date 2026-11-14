@@ -1,0 +1,33 @@
+#!/usr/bin/with-contenv bashio
+# Wartet auf eine eingelegte Audio-CD, rippt sie einmal, wirft sie aus.
+
+DEV=/dev/sr0
+POLL=$(bashio::config 'poll_seconds')
+
+if [ ! -b "${DEV}" ]; then
+    bashio::log.error "${DEV} nicht gefunden - ist das Laufwerk unter Einstellungen > System > Hardware sichtbar?"
+    exec sleep infinity
+fi
+
+bashio::log.info "Warte auf Audio-CD in ${DEV} (Poll alle ${POLL}s) ..."
+LAST_ID=""
+
+while true; do
+    # cd-discid liefert nur bei eingelegter Audio-CD eine ID
+    if DISCID=$(cd-discid "${DEV}" 2>/dev/null) && [ -n "${DISCID}" ]; then
+        ID=${DISCID%% *}
+        if [ "${ID}" != "${LAST_ID}" ]; then
+            bashio::log.info "Audio-CD erkannt (Disc-ID ${ID}) - starte Rip"
+            if /usr/local/bin/rip-disc.sh "${DEV}"; then
+                bashio::log.info "Rip von ${ID} fertig"
+            else
+                bashio::log.error "Rip von ${ID} fehlgeschlagen - siehe Log oben"
+            fi
+            # Merken, damit eine nicht ausgeworfene CD nicht endlos neu gerippt wird
+            LAST_ID="${ID}"
+        fi
+    else
+        LAST_ID=""
+    fi
+    sleep "${POLL}"
+done
