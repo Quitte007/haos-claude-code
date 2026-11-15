@@ -1,6 +1,6 @@
 name: "CD Ripper"
-description: "Rippt Audio-CDs automatisch nach dem Einlegen als FLAC (mit CDDB-Tags) nach /media - fuer Music Assistant"
-version: "1.0.0"
+description: "Rippt Audio-CDs automatisch nach dem Einlegen als FLAC (mit CDDB-Tags) auf einen Netzwerkspeicher unter /media - fuer Music Assistant"
+version: "1.0.1"
 slug: "cd_ripper"
 url: "https://github.com/Quitte007/haos-claude-code"
 init: false
@@ -22,7 +22,9 @@ map:
   - media:rw
 
 options:
-  output_dir: "/media/cds"
+  output_dir: "/media/musik/cds"
+  inbox_dir: "/media/musik/inbox"
+  require_mount: "/media/musik"
   format: "flac"
   cddb_url: "http://gnudb.gnudb.org/~cddb/cddb.cgi"
   paranoia: true
@@ -31,6 +33,8 @@ options:
 
 schema:
   output_dir: str
+  inbox_dir: str
+  require_mount: str?
   format: list(flac|mp3|ogg|wav)
   cddb_url: str
   paranoia: bool

@@ -3,22 +3,45 @@
 
 DEV=/dev/sr0
 POLL=$(bashio::config 'poll_seconds')
+REQ=$(bashio::config 'require_mount')
 
 if [ ! -b "${DEV}" ]; then
     bashio::log.error "${DEV} nicht gefunden - ist das Laufwerk unter Einstellungen > System > Hardware sichtbar?"
     exec sleep infinity
 fi
 
+# Ziel muss ein echter Netzwerkspeicher sein. Fehlt der Mount, wuerde das
+# Add-on sonst unbemerkt auf die Systempartition schreiben.
+target_ok() {
+    [ -z "${REQ}" ] && return 0
+    mountpoint -q "${REQ}"
+}
+
+if target_ok; then
+    bashio::log.info "Ziel ${REQ:-(ohne Mount-Pruefung)} ist bereit"
+else
+    bashio::log.warning "Netzwerkspeicher ${REQ} ist nicht eingebunden - es wird nicht gerippt, bis er da ist (Add-on nach dem Einbinden neu starten)"
+fi
+
 bashio::log.info "Warte auf Audio-CD in ${DEV} (Poll alle ${POLL}s) ..."
 LAST_ID=""
+WARNED=""
 
 while true; do
     # cd-discid liefert nur bei eingelegter Audio-CD eine ID
     if DISCID=$(cd-discid "${DEV}" 2>/dev/null) && [ -n "${DISCID}" ]; then
         ID=${DISCID%% *}
         if [ "${ID}" != "${LAST_ID}" ]; then
+            if ! target_ok; then
+                if [ "${WARNED}" != "${ID}" ]; then
+                    bashio::log.error "CD ${ID} erkannt, aber ${REQ} ist nicht eingebunden - Rip abgelehnt, CD bleibt im Laufwerk"
+                    WARNED="${ID}"
+                fi
+                sleep "${POLL}"
+                continue
+            fi
             bashio::log.info "Audio-CD erkannt (Disc-ID ${ID}) - starte Rip"
-            if /usr/local/bin/rip-disc.sh "${DEV}"; then
+            if /usr/local/bin/rip-disc.sh "${DEV}" "${ID}"; then
                 bashio::log.info "Rip von ${ID} fertig"
             else
                 bashio::log.error "Rip von ${ID} fehlgeschlagen - siehe Log oben"
@@ -28,6 +51,7 @@ while true; do
         fi
     else
         LAST_ID=""
+        WARNED=""
     fi
     sleep "${POLL}"
 done
