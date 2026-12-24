@@ -2,12 +2,19 @@
 
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Addon-blue)
 
+> ⚠️ **Sicherheitswarnung – claude-code ≤ 1.10.0:** Diese Versionen öffnen ein Root-Terminal
+> (Claude Code ohne Rückfragen) auf Port 7681 im ganzen LAN **ohne Login**. Nicht starten,
+> gestoppt lassen und auf **1.11.0** aktualisieren, sobald veröffentlicht. Ab 1.11.0 gibt es
+> keinen LAN-Port mehr, nur Ingress mit Passwort. Details: [claude-code/DOCS.md](claude-code/DOCS.md),
+> Meldeweg für Sicherheitslücken: [SECURITY.md](SECURITY.md).
+
 ## Add-ons in diesem Repository
 
 | Addon | Beschreibung |
 |-------|-------------|
-| **Claude Code CLI** | Claude Code AI-Assistent direkt in HA — Terminal im Browser |
+| **Claude Code CLI** | Claude Code AI-Assistent direkt in HA — Terminal im Browser (nur über Ingress) ([Doku](claude-code/DOCS.md)) |
 | **AirConnect** | AirPlay-Bridge für Chromecast- & UPnP/Sonos-Geräte ([Doku](airconnect/DOCS.md)) |
+| **CD Ripper** | Rippt eingelegte Audio-CDs automatisch als FLAC (mit CDDB-Tags) nach `/media`, nur amd64 ([Doku](cd-ripper/DOCS.md)) |
 
 ---
 
@@ -58,19 +65,21 @@ Claude Code CLI als Addon direkt in Home Assistant — KI-gestütztes Konfigurie
 
 ### Schritt 3 — Konfigurieren
 
-Im Tab **Konfiguration** (alles optional, Defaults funktionieren):
+Im Tab **Konfiguration**:
 
 | Option | Beschreibung | Standard |
 |--------|-------------|---------|
-| `claude_model` | Modell — `claude-sonnet-4-6` oder `claude-opus-4-8` | `claude-sonnet-4-6` |
+| `terminal_password` | **Pflicht ab 1.11.0.** Passwort fürs Web-Terminal (Benutzer `claude`, mind. 8 Zeichen). Ohne Passwort startet das Terminal nicht. | _(leer)_ |
+| `allow_ingress_only_without_password` | Notausgang, falls der Passwort-Dialog hinter Ingress nicht erscheint: dann schützt nur der HA-Login (nur Admins). | `false` |
+| `claude_model` | Optional. Leer = Standardmodell von Claude Code für dein Konto. Sonst z.B. `opus`, `sonnet`, `haiku` oder volle IDs wie `claude-opus-5-6` / `claude-sonnet-5-6` (brauchen Claude Code ≥ 2.1.354, 1.11.0 pinnt 2.1.352). Stand: [Anthropic-Modellübersicht](https://platform.claude.com/docs/en/about-claude/models/overview), Dez. 2026 | _(leer)_ |
 | `ha_url` | HA-URL für interne API-Calls | `http://homeassistant:8123` |
 | `anthropic_api_key` | **Nur ausfüllen wenn du API-Credits statt Abo nutzen willst.** Sonst leer lassen! | _(leer)_ |
 
 ### Schritt 4 — Starten & einloggen
 
-1. Tab **Info** → **Starten**
+1. Tab **Info** → **Starten** (Autostart ist absichtlich gesperrt: `boot: manual_only`)
 2. Optional: **"In Seitenleiste anzeigen"** aktivieren → Claude erscheint dauerhaft links in HA
-3. **"Web-Oberfläche öffnen"** klicken
+3. **"Web-Oberfläche öffnen"** klicken, mit Benutzer `claude` und deinem `terminal_password` anmelden
 4. Im Terminal erscheint der Session-Picker (siehe tmux-Abschnitt weiter unten)
 5. Enter drücken (Default-Session "main")
 6. Claude startet — beim ersten Mal erscheint der Login-Hinweis:
@@ -182,15 +191,21 @@ Claude's Gedächtnis und deine persönlichen Notizen sind **Update-sicher**:
 
 ---
 
-## HAOS Einschränkungen
+## Rechte und Grenzen
 
-Das Addon läuft in einem Docker-Container. Folgendes geht **nicht** (HAOS-Design, nicht Addon-Bug):
+Seit v1.6–v1.10 hat das Addon weitreichende Rechte (`full_access`, privilegierte Capabilities,
+`docker_api`, `journald`, Plattengeräte). Es kann deshalb – anders als früher hier stand –
+**Platten und USB-Laufwerke sehen, SMART-Werte lesen und Dateisysteme mounten**
+(`smartctl`, `lsblk`, `fdisk`, `ntfs-3g`, `exfatprogs` …), Host-Logs lesen und andere Add-ons
+über die Supervisor-API steuern. Bestandsaufnahme und Empfehlungen:
+[claude-code/RECHTE-1.11.0.md](claude-code/RECHTE-1.11.0.md).
 
-- USB-Laufwerke oder externe Festplatten mounten
-- Pakete auf dem Host-OS installieren
-- Host-Systemdateien ändern (absichtlich read-only in HAOS)
+Weiterhin **nicht** möglich (HAOS-Design):
 
-Für alles was HA-Konfiguration, Automationen und Addon-Management betrifft reicht der Zugriff vollständig aus.
+- Pakete dauerhaft auf dem Host-OS installieren
+- Host-Systemdateien dauerhaft ändern (HAOS-Root ist read-only)
+
+Ab 1.11.0 nutzt das Addon **nicht mehr das Host-Netz**: `ip addr` zeigt nur das Container-Netz.
 
 ---
 
