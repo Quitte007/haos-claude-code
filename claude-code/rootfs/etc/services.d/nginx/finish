@@ -1,2 +1,9 @@
 #!/usr/bin/with-contenv bashio
+# Endet nginx mit Fehler, wird das Add-on angehalten statt nginx endlos neu
+# zu starten (ohne nginx ist das Terminal ohnehin nicht erreichbar).
+if [[ "${1}" -ne 0 ]] && [[ "${1}" -ne 256 ]]; then
+    bashio::log.warning "nginx beendet mit Code ${1} - Add-on wird angehalten (Log oben lesen)"
+    echo "${1}" > /run/s6-linux-init-container-results/exitcode
+    exec /run/s6/basedir/bin/halt
+fi
 bashio::log.info "nginx (ingress proxy) terminated"

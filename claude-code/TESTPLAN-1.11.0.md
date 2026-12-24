@@ -22,7 +22,7 @@ Die alte 1.10.0 ist gestoppt und steht auf „manuell“.
 | 7 | Vom **Handy im WLAN**: `curl -m 3 http://<HA-IP>:7681` (z.B. Termux) oder `http://<HA-IP>:7681` im Browser | **muss scheitern** (Timeout / Verbindung abgelehnt). Wenn Antwort kommt: Add-on sofort stoppen und im PR melden | |
 | 8 | Im Terminal: `claude --version` | `2.1.352 (Claude Code)` | |
 | 9 | Im Terminal: `curl -s -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/core/api/ \| head -c 80` und `curl -s -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/addons \| jq '.result'` | `{"message":"API running."}` und `"ok"` (Rolle manager reicht) | |
-| 10 | Als Nicht-Admin-Nutzer in HA (falls vorhanden): Panel „Claude Code“ | nicht sichtbar / 403 | |
+| 10 | Als Nicht-Admin-Nutzer in HA (falls vorhanden): Panel „Claude Code“ suchen **und** die Ingress-URL aus der Adressleiste des Admins direkt öffnen | Panel nicht sichtbar, direkte URL liefert 401/403. Wichtig vor allem, falls der Notausgang aus 6b genutzt wird | |
 | 11 | Add-on **Stoppen** | gestoppt | |
 
 ## Rückweg

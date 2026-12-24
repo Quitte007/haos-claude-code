@@ -38,7 +38,7 @@ ingress_entry: /
 panel_icon: mdi:robot-excited
 panel_title: "Claude Code"
 # panel_admin fehlt absichtlich: Standard ist true = nur HA-Administratoren
-# (Supervisor setzt das serverseitig durch). NICHT auf false setzen.
+# (laut Supervisor-Code auch serverseitig, auf HAOS ungetestet). NICHT auf false setzen.
 
 map:
   - config:rw

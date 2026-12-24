@@ -11,10 +11,14 @@ control add-ons and Core through the Supervisor API, and access disks and hardwa
 - **Version 1.10.0 and older are unsafe:** they exposed this root terminal on port 7681 to your
   whole LAN **without any login**. Do not start them. Update to 1.11.0.
 - **From 1.11.0 there is no LAN port.** The terminal is reachable only through Home Assistant
-  Ingress ("Open Web UI" / sidebar), only for HA administrators. Inside the add-on, nginx accepts
-  connections only from the Supervisor's ingress proxy (172.30.32.2).
-- **Set `terminal_password`** (at least 8 characters) before the first start. Without it the
-  terminal does not start and the add-on stops with an error in the log. User name: `claude`.
+  Ingress ("Open Web UI" / sidebar). The panel is admin-only (`panel_admin` default; according to
+  the Supervisor source code this is also enforced server-side, not yet verified on HAOS).
+  Inside the add-on, nginx accepts connections only from the Supervisor's ingress proxy
+  (172.30.32.2).
+- **Set `terminal_password`** (at least 8 characters, ASCII recommended) before the first start.
+  Without it the terminal does not start and the add-on stops with an error in the log.
+  User name: `claude`. Use a password you use **nowhere else**: it is visible to processes inside
+  the add-on (including Claude itself) and to privileged add-ons that can read add-on options.
 - **Never expose port 7681** (no port forwarding, no `ports:` entry, no `host_network`, no
   reverse proxy to it). Anyone reaching it gets root on your HA host.
 - Start on boot is disabled and cannot be enabled (`boot: manual_only`). Start the add-on when
@@ -40,7 +44,7 @@ restarts, updates, and reboots — you only log in once.
 | Option | Description | Default |
 |--------|-------------|---------|
 | `terminal_password` | **Required.** Password for the web terminal (user `claude`, min. 8 characters). | _(empty → terminal does not start)_ |
-| `allow_ingress_only_without_password` | Emergency fallback: start without a terminal password and rely only on the Home Assistant login (Ingress, admins only). Use only if the password prompt does not work in your browser behind Ingress. | `false` |
+| `allow_ingress_only_without_password` | **Temporary emergency fallback only.** Starts without a terminal password if the password prompt does not work in your browser behind Ingress. Then *anyone with an HA admin login* — and anything that can open an Ingress session (HA Core, add-ons with the `admin` role) — gets this root terminal. Switch back to a password as soon as possible. | `false` |
 | `claude_model` | Optional model. Empty = Claude Code's default for your account. Examples: `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-haiku-5-5`, or the aliases `opus`, `sonnet`, `haiku`. | _(empty)_ |
 | `ha_url` | Home Assistant URL for API calls | `http://homeassistant:8123` |
 | `anthropic_api_key` | **Optional.** Set this only if you want to bill an API key instead of your Pro/Max subscription. Leave empty to use subscription login. | _(empty)_ |

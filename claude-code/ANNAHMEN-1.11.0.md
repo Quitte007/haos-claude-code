@@ -47,6 +47,9 @@ Entscheidung, da zweifelhaft:
   Ingress-Sitzung. Seit 1.11.0 gilt außerdem `panel_admin: true`: Der Supervisor lässt laut
   supervisor/api/ingress.py nur HA-Administratoren durch, Nicht-Admins bekommen 403. Dazu kommt die
   IP-Sperre in nginx. Das wird mit einer Warnung im Log quittiert.
+  Grenze des Notausgangs (Security-Review): Alles, was beim Supervisor eine Ingress-Sitzung
+  anlegen kann, kommt über 172.30.32.2 an nginx vorbei. Das sind HA-Core und vermutlich Add-ons mit
+  `hassio_role: admin`. Der Notausgang ist deshalb nur vorübergehend gedacht.
 - Benutzername fest `claude`, damit das Feld nicht zum zweiten Geheimnis wird.
 
 **ANNAHME: Das Passwort steht in der Prozessliste im Container.**

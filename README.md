@@ -70,7 +70,7 @@ Im Tab **Konfiguration**:
 | Option | Beschreibung | Standard |
 |--------|-------------|---------|
 | `terminal_password` | **Pflicht ab 1.11.0.** Passwort fürs Web-Terminal (Benutzer `claude`, mind. 8 Zeichen). Ohne Passwort startet das Terminal nicht. | _(leer)_ |
-| `allow_ingress_only_without_password` | Notausgang, falls der Passwort-Dialog hinter Ingress nicht erscheint: dann schützt nur der HA-Login (nur Admins). | `false` |
+| `allow_ingress_only_without_password` | Notausgang, falls der Passwort-Dialog hinter Ingress nicht erscheint: dann schützt nur der HA-Login. Nur vorübergehend nutzen, siehe DOCS. | `false` |
 | `claude_model` | Optional. Leer = Standardmodell von Claude Code für dein Konto. Sonst z.B. `opus`, `sonnet`, `haiku` oder volle IDs wie `claude-opus-5-6` / `claude-sonnet-5-6` (brauchen Claude Code ≥ 2.1.354, 1.11.0 pinnt 2.1.352). Stand: [Anthropic-Modellübersicht](https://platform.claude.com/docs/en/about-claude/models/overview), Dez. 2026 | _(leer)_ |
 | `ha_url` | HA-URL für interne API-Calls | `http://homeassistant:8123` |
 | `anthropic_api_key` | **Nur ausfüllen wenn du API-Credits statt Abo nutzen willst.** Sonst leer lassen! | _(leer)_ |

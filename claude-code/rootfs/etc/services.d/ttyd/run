@@ -47,6 +47,7 @@ if bashio::config.has_value 'terminal_password'; then
 elif bashio::config.true 'allow_ingress_only_without_password'; then
     bashio::log.warning "Kein terminal_password gesetzt, allow_ingress_only_without_password=true:"
     bashio::log.warning "Schutz nur durch den HA-Login (Ingress, nur Admins). Root-Terminal!"
+    bashio::log.warning "Notausgang nur voruebergehend nutzen - bitte terminal_password setzen, sobald moeglich."
 else
     bashio::exit.nok "Kein terminal_password gesetzt. Das Terminal laeuft als root mit vollen Rechten und startet daher nicht ohne Passwort. Bitte im Tab Konfiguration terminal_password setzen (mind. 8 Zeichen) und das Add-on neu starten."
 fi

@@ -15,8 +15,11 @@ Netz und Zugriff:
   startet das Terminal nicht und das Add-on hält mit einer klaren Log-Meldung an.
 - Neue Option `allow_ingress_only_without_password` (Standard `false`). Sie ist der Ausweg,
   falls der Passwort-Dialog hinter Ingress nicht erscheint. Dann schützt nur der HA-Login.
+  Nur vorübergehend gedacht: Jeder HA-Admin und alles, was eine Ingress-Sitzung öffnen kann,
+  bekommt dann das Root-Terminal.
 - `panel_admin` steht wieder auf dem Standard `true`: Das Panel ist nur für HA-Administratoren
-  sichtbar und erreichbar (vorher `false` = alle HA-Nutzer).
+  sichtbar (vorher `false` = alle HA-Nutzer). Laut Supervisor-Code wird das auch serverseitig
+  durchgesetzt, auf HAOS noch nicht geprüft (TESTPLAN Schritt 10).
 
 Rechte und Start:
 
