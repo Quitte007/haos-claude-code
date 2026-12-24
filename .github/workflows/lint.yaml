@@ -26,7 +26,19 @@ jobs:
       - name: shellcheck (Skripte + s6 run/finish)
         run: |
           pip install --quiet shellcheck-py==0.12.0.1
-          git ls-files '*.sh' '*/run' '*/finish' | xargs shellcheck -s bash
+          git ls-files '*.sh' '*/run' '*/finish' | xargs shellcheck -x -s bash
+
+  bats:
+    name: bats (cd-ripper)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - name: bats-Tests mit gemocktem abcde/bashio
+        run: |
+          npm install --global bats@1.13.0
+          bats cd-ripper/tests
 
   hadolint:
     name: hadolint
@@ -74,7 +86,7 @@ jobs:
   build-test:
     name: build-test (${{ matrix.addon }}, amd64)
     runs-on: ubuntu-latest
-    needs: [shellcheck, hadolint, yamllint]
+    needs: [shellcheck, hadolint, yamllint, bats]
     strategy:
       fail-fast: false
       matrix:

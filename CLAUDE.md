@@ -15,7 +15,8 @@ HA-Nutzer fügen `https://github.com/Quitte007/haos-claude-code` im Addon-Store 
 ```
 repository.yaml          Metadaten des Addon-Repos (Name, Maintainer)
 README.md                Übersicht + ausführliche Doku zum Claude-Code-Addon
-SECURITY.md              Meldeweg für Sicherheitslücken (falls vorhanden)
+SECURITY.md              Meldeweg für Sicherheitslücken
+renovate.json            Renovate-Konfiguration (Versions-ARGs, Base-Image)
 .github/workflows/       CI: Lint + Build-Test je Addon
 .hadolint.yaml .yamllint Lint-Konfiguration (auch für lokale Prüfung)
 claude-code/             Addon "Claude Code CLI" (slug: claude_code)
@@ -34,6 +35,8 @@ airconnect/              Addon "AirConnect" (slug: airconnect), braucht host_net
 cd-ripper/               Addon "CD Ripper" (slug: cd_ripper), nur amd64
   rootfs/etc/services.d/cd-ripper/run    Poll-Schleife: wartet auf Audio-CD
   rootfs/usr/local/bin/rip-disc.sh       abcde-Lauf, verschiebt erkannte Alben nach output_dir
+  rootfs/usr/local/lib/cd-ripper/common.sh  Hilfsfunktionen (Pfadpruefung /media/)
+  tests/                 bats-Tests mit Mocks (abcde, bashio)
 ```
 
 Sprache: Doku, Kommentare und Commit-Messages überwiegend **Deutsch** (DOCS.md vom
@@ -87,9 +90,10 @@ yamllint, `frenck/action-addon-linter` je Addon und ein Test-Build (amd64, ohne 
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install shellcheck-py hadolint-py yamllint
-git ls-files '*.sh' '*/run' '*/finish' | xargs .venv/bin/shellcheck -s bash
+git ls-files '*.sh' '*/run' '*/finish' | xargs .venv/bin/shellcheck -x -s bash
 for d in */Dockerfile; do .venv/bin/hadolint "$d"; done
 .venv/bin/yamllint --strict .
+npm install -g bats && bats cd-ripper/tests   # cd-ripper: Tests mit gemocktem abcde/bashio
 ```
 
 Ein echter Test geht nur auf einer HAOS-Instanz (Addon neu bauen/aktualisieren). Aus einer

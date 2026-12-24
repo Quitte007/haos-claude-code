@@ -25,7 +25,7 @@ options:
   inbox_dir: "/media/musik/inbox"
   require_mount: "/media/musik"
   format: "flac"
-  cddb_url: "http://gnudb.gnudb.org/~cddb/cddb.cgi"
+  cddb_url: "https://gnudb.gnudb.org/~cddb/cddb.cgi"
   paranoia: true
   eject_when_done: true
   poll_seconds: 10
