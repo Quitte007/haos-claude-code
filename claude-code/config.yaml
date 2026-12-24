@@ -25,9 +25,8 @@ schema:
   terminal_rows: int
   anthropic_api_key: "str?"
 
-ports:
-  7681/tcp: null
-
+# Kein LAN-Port (ab 1.11.0): Zugriff NUR ueber HA-Ingress (Supervisor-Proxy).
+# KEIN "ports:"-Eintrag und KEIN host_network - siehe DOCS.md, Abschnitt Sicherheit.
 ingress: true
 ingress_port: 7681
 ingress_stream: true
@@ -70,7 +69,6 @@ privileged:
 kernel_modules: true
 udev: true
 host_dbus: true
-host_network: true
 host_ipc: true
 journald: true
 docker_api: true
