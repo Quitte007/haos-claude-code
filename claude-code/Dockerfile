@@ -31,8 +31,10 @@ RUN apk add --no-cache \
     blkid \
     lsblk
 
-# Install Claude Code CLI globally
-RUN npm install -g @anthropic-ai/claude-code@latest
+# Claude Code CLI gepinnt (ab 1.11.0). Bei Updates hier bumpen + CHANGELOG.
+# Gewaehlt: npm-dist-tag "stable" zum Zeitpunkt des Pinnings (nicht "latest").
+ARG CLAUDE_CODE_VERSION=2.1.352
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
 # Copy addon files
 COPY rootfs /
