@@ -2,13 +2,22 @@
 
 # Read addon options
 HA_URL=$(bashio::config 'ha_url')
-MODEL=$(bashio::config 'claude_model')
 
 # Persist Claude credentials across restarts in /data (HA persistent volume)
 export HOME=/data
-export ANTHROPIC_MODEL="${MODEL}"
 export HA_URL
 export SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN}"
+
+# Modell nur setzen, wenn konfiguriert. Leer = Standardmodell von Claude Code
+# fuer das jeweilige Konto (sicher, auch wenn alte Modell-IDs wegfallen).
+if bashio::config.has_value 'claude_model'; then
+    ANTHROPIC_MODEL=$(bashio::config 'claude_model')
+    export ANTHROPIC_MODEL
+    bashio::log.info "Modell aus Konfiguration: ${ANTHROPIC_MODEL}"
+else
+    unset ANTHROPIC_MODEL
+    bashio::log.info "Kein claude_model gesetzt - Claude Code nutzt sein Standardmodell."
+fi
 
 # Only export an API key if the user explicitly set one.
 # Otherwise Claude uses the Pro/Max subscription login stored in /data/.claude.
