@@ -9,7 +9,7 @@ arch:
   - armhf
   - armv7
 startup: services
-boot: manual
+boot: manual_only
 
 options:
   ha_url: "http://homeassistant:8123"
@@ -80,7 +80,7 @@ docker_api: true
 
 homeassistant_api: true
 hassio_api: true
-hassio_role: admin
+hassio_role: manager
 
 environment:
   TERM: xterm-256color
