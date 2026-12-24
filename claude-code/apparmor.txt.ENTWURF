@@ -1,0 +1,99 @@
+# ENTWURF – NICHT AKTIV.
+# Der Supervisor laedt claude-code/apparmor.txt automatisch. Diese Datei heisst
+# absichtlich apparmor.txt.ENTWURF, damit sie 1.11.0 nicht veraendert.
+# Aktivieren erst nach Test auf HAOS (Folge-PR, siehe RECHTE-1.11.0.md):
+#   1. umbenennen in apparmor.txt, version erhoehen
+#   2. Add-on starten, im Host-Log (journald) nach "apparmor=\"DENIED\"" suchen
+#   3. fehlende Regeln ergaenzen, erst dann veroeffentlichen
+# Vorlage: https://contributors.home-assistant.io/apps/guides/security/
+# Hinweis: Solange full_access und docker_api gesetzt sind, begrenzt AppArmor
+# nur wenig (Security-Rating bleibt 1). Sinnvoll vor allem nach dem Rechte-PR.
+
+#include <tunables/global>
+
+profile claude_code flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+  #include <abstractions/bash>
+  #include <abstractions/nameservice>
+  #include <abstractions/openssl>
+
+  # Capabilities laut config.yaml (privileged) + was s6/nginx/ttyd brauchen
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+  capability net_bind_service,
+  capability sys_admin,
+  capability sys_rawio,
+  capability sys_resource,
+  capability sys_module,
+  capability net_admin,
+  capability sys_ptrace,
+
+  network inet stream,
+  network inet dgram,
+  network inet6 stream,
+  network inet6 dgram,
+  network unix stream,
+  network netlink raw,
+
+  # Mounten (SYS_ADMIN, ntfs-3g/exfat/btrfs) – im Rechte-PR pruefen
+  mount,
+  umount,
+
+  # s6-overlay
+  /init ix,
+  /bin/** ix,
+  /usr/bin/** ix,
+  /sbin/** ix,
+  /usr/sbin/** ix,
+  /usr/lib/bashio/** ix,
+  /package/** ix,
+  /command/** ix,
+  /etc/s6-overlay/** rwix,
+  /run/** rwk,
+  /var/run/** rwk,
+  /dev/tty rw,
+  /dev/pts/** rw,
+  /dev/ptmx rw,
+  /dev/null rw,
+  /dev/urandom r,
+  /tmp/** rwk,
+
+  # Add-on-Dateien
+  /etc/services.d/** rix,
+  /etc/nginx/** r,
+  /var/lib/nginx/** rw,
+  /var/log/nginx/** rw,
+  /usr/local/bin/** rix,
+  /usr/local/lib/** rix,
+  /opt/** r,
+
+  # Node/Claude Code
+  /usr/lib/node_modules/** rix,
+  /usr/local/lib/node_modules/** rix,
+
+  # Gemappte Verzeichnisse (map: in config.yaml)
+  /data/** rwk,
+  /config/** rwk,
+  /share/** rwk,
+  /media/** rwk,
+  /backup/** rwk,
+  /addon_configs/** rwk,
+  /addons/** r,
+  /ssl/** r,
+
+  # Hardware-Diagnose (devices, full_access)
+  /dev/sd* rw,
+  /dev/sg* rw,
+  /dev/nvme* rw,
+  /dev/mmcblk* rw,
+  /sys/** r,
+  /proc/** r,
+  /run/log/journal/** r,
+  /var/log/journal/** r,
+}
