@@ -74,7 +74,11 @@ for ALBUM in "${STAGE}"/*/*/; do
         KEPT=1
         continue
     fi
-    mkdir -p "${OUT}/${ARTIST}" && mv "${ALBUM%/}" "${OUT}/${ARTIST}/" || { KEPT=1; continue; }
+    if ! { mkdir -p "${OUT}/${ARTIST}" && mv "${ALBUM%/}" "${OUT}/${ARTIST}/"; }; then
+        bashio::log.error "${ARTIST}/${NAME} konnte nicht verschoben werden - bleibt in ${STAGE}"
+        KEPT=1
+        continue
+    fi
     bashio::log.info "In die Bibliothek: ${ARTIST}/${NAME}"
     MOVED=1
 done

@@ -1,6 +1,6 @@
 name: "CD Ripper"
 description: "Rippt Audio-CDs automatisch nach dem Einlegen als FLAC (mit CDDB-Tags) auf einen Netzwerkspeicher unter /media - fuer Music Assistant"
-version: "1.0.1"
+version: "1.0.2"
 slug: "cd_ripper"
 url: "https://github.com/Quitte007/haos-claude-code"
 init: false
