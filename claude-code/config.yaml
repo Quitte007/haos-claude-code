@@ -17,6 +17,8 @@ options:
   terminal_cols: 220
   terminal_rows: 50
   anthropic_api_key: ""
+  terminal_password: ""
+  allow_ingress_only_without_password: false
 
 schema:
   ha_url: str
@@ -24,6 +26,8 @@ schema:
   terminal_cols: int
   terminal_rows: int
   anthropic_api_key: "str?"
+  terminal_password: "password?"
+  allow_ingress_only_without_password: bool
 
 # Kein LAN-Port (ab 1.11.0): Zugriff NUR ueber HA-Ingress (Supervisor-Proxy).
 # KEIN "ports:"-Eintrag und KEIN host_network - siehe DOCS.md, Abschnitt Sicherheit.
@@ -33,7 +37,8 @@ ingress_stream: true
 ingress_entry: /
 panel_icon: mdi:robot-excited
 panel_title: "Claude Code"
-panel_admin: false
+# Nur HA-Administratoren (Supervisor setzt das serverseitig durch)
+panel_admin: true
 
 map:
   - config:rw

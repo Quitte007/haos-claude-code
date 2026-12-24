@@ -10,6 +10,7 @@ RUN apk add --no-cache \
     nodejs \
     npm \
     ttyd \
+    nginx \
     tmux \
     git \
     curl \
@@ -42,4 +43,6 @@ COPY rootfs /
 
 RUN chmod a+x /etc/services.d/ttyd/run \
     && chmod a+x /etc/services.d/ttyd/finish \
+    && chmod a+x /etc/services.d/nginx/run \
+    && chmod a+x /etc/services.d/nginx/finish \
     && chmod a+x /usr/local/bin/claude-ha-wrapper.sh
