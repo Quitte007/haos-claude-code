@@ -16,4 +16,5 @@ RUN apk add --no-cache \
 COPY rootfs /
 
 RUN chmod a+x /etc/services.d/cd-ripper/run \
-    && chmod a+x /usr/local/bin/rip-disc.sh
+    && chmod a+x /usr/local/bin/rip-disc.sh \
+    && chmod a+r /usr/local/lib/cd-ripper/common.sh

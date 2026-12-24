@@ -1,6 +1,6 @@
-﻿name: "Claude Code CLI"
+name: "Claude Code CLI"
 description: "Claude Code AI assistant (Pro/Max subscription) with full access to your Home Assistant configuration"
-version: "1.10.0"
+version: "1.11.0"
 slug: "claude_code"
 init: false
 arch:
@@ -9,32 +9,36 @@ arch:
   - armhf
   - armv7
 startup: services
-boot: manual
+boot: manual_only
 
 options:
   ha_url: "http://homeassistant:8123"
-  claude_model: "claude-sonnet-4-6"
+  claude_model: ""
   terminal_cols: 220
   terminal_rows: 50
   anthropic_api_key: ""
+  terminal_password: ""
+  allow_ingress_only_without_password: false
 
 schema:
   ha_url: str
-  claude_model: str
+  claude_model: "str?"
   terminal_cols: int
   terminal_rows: int
   anthropic_api_key: "str?"
+  terminal_password: "password?"
+  allow_ingress_only_without_password: bool
 
-ports:
-  7681/tcp: null
-
+# Kein LAN-Port (ab 1.11.0): Zugriff NUR ueber HA-Ingress (Supervisor-Proxy).
+# KEIN "ports:"-Eintrag und KEIN host_network - siehe DOCS.md, Abschnitt Sicherheit.
 ingress: true
 ingress_port: 7681
 ingress_stream: true
 ingress_entry: /
 panel_icon: mdi:robot-excited
 panel_title: "Claude Code"
-panel_admin: false
+# panel_admin fehlt absichtlich: Standard ist true = nur HA-Administratoren
+# (laut Supervisor-Code auch serverseitig, auf HAOS ungetestet). NICHT auf false setzen.
 
 map:
   - config:rw
@@ -70,16 +74,14 @@ privileged:
 kernel_modules: true
 udev: true
 host_dbus: true
-host_network: true
 host_ipc: true
 journald: true
 docker_api: true
 
 homeassistant_api: true
 hassio_api: true
-hassio_role: admin
+hassio_role: manager
 
 environment:
   TERM: xterm-256color
   COLORTERM: truecolor
-

@@ -1,9 +1,18 @@
 #!/usr/bin/with-contenv bashio
 # Wartet auf eine eingelegte Audio-CD, rippt sie einmal, wirft sie aus.
 
+# shellcheck source=cd-ripper/rootfs/usr/local/lib/cd-ripper/common.sh
+. "${CD_RIPPER_LIB:-/usr/local/lib/cd-ripper}/common.sh"
+
 DEV=/dev/sr0
 POLL=$(bashio::config 'poll_seconds')
 REQ=$(bashio::config 'require_mount')
+for KEY in output_dir inbox_dir; do
+    if ! valid_media_dir "$(bashio::config "${KEY}")"; then
+        bashio::log.error "${KEY} muss unterhalb von /media/ liegen (ohne '..') - bitte in der Konfiguration korrigieren"
+        exec sleep infinity
+    fi
+done
 
 if [ ! -b "${DEV}" ]; then
     bashio::log.error "${DEV} nicht gefunden - ist das Laufwerk unter Einstellungen > System > Hardware sichtbar?"
@@ -20,7 +29,7 @@ target_ok() {
 if target_ok; then
     bashio::log.info "Ziel ${REQ:-(ohne Mount-Pruefung)} ist bereit"
 else
-    bashio::log.warning "Netzwerkspeicher ${REQ} ist nicht eingebunden - es wird nicht gerippt, bis er da ist (Add-on nach dem Einbinden neu starten)"
+    bashio::log.warning "Netzwerkspeicher ${REQ} ist nicht eingebunden - es wird nicht gerippt, bis er da ist (wird bei jeder erkannten CD erneut geprueft, kein Neustart noetig)"
 fi
 
 bashio::log.info "Warte auf Audio-CD in ${DEV} (Poll alle ${POLL}s) ..."

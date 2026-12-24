@@ -2,13 +2,22 @@
 
 # Read addon options
 HA_URL=$(bashio::config 'ha_url')
-MODEL=$(bashio::config 'claude_model')
 
 # Persist Claude credentials across restarts in /data (HA persistent volume)
 export HOME=/data
-export ANTHROPIC_MODEL="${MODEL}"
 export HA_URL
 export SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN}"
+
+# Modell nur setzen, wenn konfiguriert. Leer = Standardmodell von Claude Code
+# fuer das jeweilige Konto (sicher, auch wenn alte Modell-IDs wegfallen).
+if bashio::config.has_value 'claude_model'; then
+    ANTHROPIC_MODEL=$(bashio::config 'claude_model')
+    export ANTHROPIC_MODEL
+    bashio::log.info "Modell aus Konfiguration: ${ANTHROPIC_MODEL}"
+else
+    unset ANTHROPIC_MODEL
+    bashio::log.info "Kein claude_model gesetzt - Claude Code nutzt sein Standardmodell."
+fi
 
 # Only export an API key if the user explicitly set one.
 # Otherwise Claude uses the Pro/Max subscription login stored in /data/.claude.
@@ -22,13 +31,37 @@ fi
 
 mkdir -p /data/.claude
 
-bashio::log.info "Starting Claude Code terminal on port 7681..."
+# ── Zugriffsschutz (ab 1.11.0) ────────────────────────────────────────────────
+# ttyd lauscht NUR auf einem Unix-Socket. Erreichbar ist es ausschliesslich
+# ueber nginx (Port 7681, nur 172.30.32.2 = Supervisor-Ingress-Proxy).
+# Kein host_network, kein ports-Eintrag: kein Zugang aus dem LAN.
+TTYD_AUTH=()
+if bashio::config.has_value 'terminal_password'; then
+    TERMINAL_PASSWORD=$(bashio::config 'terminal_password')
+    if [ "${#TERMINAL_PASSWORD}" -lt 8 ]; then
+        bashio::exit.nok "terminal_password ist kuerzer als 8 Zeichen - bitte ein laengeres Passwort setzen. Terminal wird NICHT gestartet."
+    fi
+    TTYD_AUTH=(--credential "claude:${TERMINAL_PASSWORD}")
+    unset TERMINAL_PASSWORD
+    bashio::log.info "Terminal-Passwort gesetzt - Anmeldung mit Benutzer 'claude'."
+elif bashio::config.true 'allow_ingress_only_without_password'; then
+    bashio::log.warning "Kein terminal_password gesetzt, allow_ingress_only_without_password=true:"
+    bashio::log.warning "Schutz nur durch den HA-Login (Ingress, nur Admins). Root-Terminal!"
+    bashio::log.warning "Notausgang nur voruebergehend nutzen - bitte terminal_password setzen, sobald moeglich."
+else
+    bashio::exit.nok "Kein terminal_password gesetzt. Das Terminal laeuft als root mit vollen Rechten und startet daher nicht ohne Passwort. Bitte im Tab Konfiguration terminal_password setzen (mind. 8 Zeichen) und das Add-on neu starten."
+fi
+
+rm -f /var/run/ttyd.sock
+
+bashio::log.info "Starting Claude Code terminal (ttyd, Unix-Socket, nur via Ingress)..."
 
 exec ttyd \
-    --port 7681 \
-    --interface 0.0.0.0 \
+    --interface /var/run/ttyd.sock \
+    --socket-owner nginx:nginx \
     --writable \
     --max-clients 2 \
+    "${TTYD_AUTH[@]}" \
     --client-option "fontSize=14" \
     --client-option "fontFamily=monospace" \
     /usr/local/bin/claude-ha-wrapper.sh
