@@ -2,6 +2,7 @@
 
 ## 1.0.2
 
+- `boot: auto` aus config.yaml entfernt (ist der Standardwert, Add-on-Linter). Verhalten unverändert.
 - Dockerfile: `SHELL` mit `-o pipefail` explizit gesetzt (hadolint DL4006).
   Kein funktionaler Unterschied, das Base-Image nutzt bereits pipefail.
 

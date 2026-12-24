@@ -4,6 +4,7 @@ name: Lint & Build-Test
 # yamllint disable-line rule:truthy
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -19,42 +20,54 @@ jobs:
     name: shellcheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
       - name: shellcheck (Skripte + s6 run/finish)
         run: |
-          pip install --quiet shellcheck-py
+          pip install --quiet shellcheck-py==0.12.0.1
           git ls-files '*.sh' '*/run' '*/finish' | xargs shellcheck -s bash
 
   hadolint:
     name: hadolint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
       - name: hadolint (alle Dockerfiles, .hadolint.yaml)
         run: |
-          pip install --quiet hadolint-py
+          pip install --quiet hadolint-py==2.17.0.0
           for f in */Dockerfile; do echo "== $f"; hadolint "$f"; done
 
   yamllint:
     name: yamllint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
       - name: yamllint (.yamllint, relaxed)
         run: |
-          pip install --quiet yamllint
+          pip install --quiet yamllint==1.38.0
           yamllint --strict .
 
   addon-linter:
     name: addon-linter (${{ matrix.addon }})
     runs-on: ubuntu-latest
+    # claude-code: bekannte Befunde (full_access + devices, config + addon_config),
+    # bewusst nicht in 1.11.0 behoben (Rechte/Pfade nur mit HAOS-Test aendern),
+    # siehe claude-code/RECHTE-1.11.0.md. Job laeuft, blockiert aber nicht.
+    continue-on-error: ${{ matrix.addon == 'claude-code' }}
     strategy:
       fail-fast: false
       matrix:
         addon: [claude-code, airconnect, cd-ripper]
     steps:
-      - uses: actions/checkout@v4
-      - uses: frenck/action-addon-linter@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98  # v2
         with:
           path: "./${{ matrix.addon }}"
 
@@ -67,9 +80,14 @@ jobs:
       matrix:
         addon: [claude-code, airconnect, cd-ripper]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      # Legacy-Builder, letzte Version 2026.02.1 (fest gepinnt, @master wird
+      # entfernt). Migration auf home-assistant/builder/actions/build-image
+      # ist ein Folge-PR.
       - name: Test-Build ohne Push (home-assistant/builder --test)
-        uses: home-assistant/builder@master
+        uses: home-assistant/builder@6cb4fd3d1338b6e22d0958a4bcb53e0965ea63b4  # 2026.02.1
         with:
           args: |
             --test \

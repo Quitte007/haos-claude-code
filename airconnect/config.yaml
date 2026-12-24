@@ -10,7 +10,6 @@ arch:
   - armhf
   - armv7
 startup: services
-boot: auto
 
 # host_network ist Pflicht: AirPlay (mDNS/Bonjour) und Cast/UPnP-Discovery (SSDP)
 # funktionieren nicht hinter Docker-NAT
