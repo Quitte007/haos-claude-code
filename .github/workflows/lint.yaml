@@ -1,0 +1,79 @@
+---
+name: Lint & Build-Test
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck (Skripte + s6 run/finish)
+        run: |
+          pip install --quiet shellcheck-py
+          git ls-files '*.sh' '*/run' '*/finish' | xargs shellcheck -s bash
+
+  hadolint:
+    name: hadolint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: hadolint (alle Dockerfiles, .hadolint.yaml)
+        run: |
+          pip install --quiet hadolint-py
+          for f in */Dockerfile; do echo "== $f"; hadolint "$f"; done
+
+  yamllint:
+    name: yamllint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: yamllint (.yamllint, relaxed)
+        run: |
+          pip install --quiet yamllint
+          yamllint --strict .
+
+  addon-linter:
+    name: addon-linter (${{ matrix.addon }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        addon: [claude-code, airconnect, cd-ripper]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: frenck/action-addon-linter@v2
+        with:
+          path: "./${{ matrix.addon }}"
+
+  build-test:
+    name: build-test (${{ matrix.addon }}, amd64)
+    runs-on: ubuntu-latest
+    needs: [shellcheck, hadolint, yamllint]
+    strategy:
+      fail-fast: false
+      matrix:
+        addon: [claude-code, airconnect, cd-ripper]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test-Build ohne Push (home-assistant/builder --test)
+        uses: home-assistant/builder@master
+        with:
+          args: |
+            --test \
+            --amd64 \
+            --target /data/${{ matrix.addon }} \
+            --image "${{ matrix.addon }}-{arch}" \
+            --docker-hub "ghcr.io/${{ github.repository_owner }}"
