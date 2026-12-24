@@ -96,3 +96,28 @@ Wird `/mounts` gebraucht, ist das ein bewusster Folge-PR (siehe RECHTE-1.11.0.md
 it on.“ Die Supervisor-Version, ab der es das gibt, war nicht zu ermitteln.
 ANNAHME: Ein aktueller HAOS (Dez. 2026) kennt den Wert. Ein sehr alter Supervisor würde die
 config.yaml ablehnen, das Add-on erschiene dann nicht im Store; dann auf `manual` zurückgehen.
+
+## A4/A5 – Version von Claude Code und Modelle
+
+**Gepinnt: 2.1.352.** npm-dist-tags am 24.12.2026:
+
+- `stable` = 2.1.352 (17.12.2026)
+- `latest` = `next` = 2.1.358 (24.12.2026, beim Pinnen wenige Stunden alt)
+- baustein5 nutzte 2.1.302 (16.10.2026)
+
+ANNAHME: Der `stable`-Kanal ist für ein Add-on, das als root ohne Rückfragen läuft, die vorsichtigere
+Wahl als eine Version vom selben Tag.
+
+Folge: Laut Claude-Code-Doku (code.claude.com/docs/en/model-config) brauchen `claude-opus-5-6` und
+`claude-sonnet-5-6` mindestens 2.1.354. Im Paket 2.1.352 kommen die IDs `claude-opus-5-5`,
+`claude-sonnet-5-5`, `claude-fable-5-2`, `claude-haiku-5-5` und `claude-sonnet-4-6` vor, die 5.6-IDs
+nicht (per grep im gebauten Image geprüft).
+
+**ANNAHME: `claude_model` leer lassen ist sicherer als ein fester Standard.** Der alte Standard
+`claude-sonnet-4-6` ist laut Claude-Code-Doku seit 17.12.2026 nicht mehr in den Pro/Max-Plänen. Leer
+heißt: Claude Code wählt das Standardmodell, das die gepinnte Version für das Konto kennt. Achtung:
+HA übernimmt beim Update gespeicherte Optionen. Wer `claude-sonnet-4-6` gespeichert hat, muss das
+Feld leeren (steht in CHANGELOG, DOCS und TESTPLAN).
+
+Empfehlung: auf eine Version ≥ 2.1.354 gehen, sobald der `stable`-Tag dort steht. Das ist ein
+eigener Patch-Release, nur `ARG CLAUDE_CODE_VERSION` ändern.
