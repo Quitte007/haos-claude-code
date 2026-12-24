@@ -37,8 +37,7 @@ jobs:
           persist-credentials: false
       - name: bats-Tests mit gemocktem abcde/bashio
         run: |
-          npm install --global bats@1.13.0
-          bats cd-ripper/tests
+          npx --yes bats@1.13.0 cd-ripper/tests
 
   hadolint:
     name: hadolint
