@@ -1,0 +1,5 @@
+#!/usr/bin/with-contenv bashio
+# Nimmt Ingress-Verbindungen auf Port 7681 an (nur von 172.30.32.2)
+# und reicht sie an ttyd auf dem Unix-Socket weiter.
+bashio::log.info "Starting ingress proxy (nginx) on port 7681, allowed: 172.30.32.2 only"
+exec nginx -c /etc/nginx/ingress.conf -g 'daemon off;'

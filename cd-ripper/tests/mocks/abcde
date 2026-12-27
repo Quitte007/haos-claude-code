@@ -1,0 +1,15 @@
+#!/bin/bash
+# abcde-Attrappe: liest OUTPUTDIR/WAVOUTPUTDIR aus der Konfig (-c) und legt
+# je nach MOCK_ABCDE_MODE (known|unknown|fail) Dateien an.
+conf=""
+while [ $# -gt 0 ]; do [ "$1" = "-c" ] && conf="$2"; shift; done
+echo "${conf}" > "${MOCK_STATE}/abcde_conf_path"
+cp "${conf}" "${MOCK_STATE}/abcde_conf_copy"
+eval "$(grep -E '^(OUTPUTDIR|WAVOUTPUTDIR)=' "${conf}")"
+echo "${WAVOUTPUTDIR}" > "${MOCK_STATE}/wavdir"
+case "${MOCK_ABCDE_MODE:-known}" in
+    known)   mkdir -p "${OUTPUTDIR}/Artist/Album" && touch "${OUTPUTDIR}/Artist/Album/01 - Song.flac" ;;
+    unknown) mkdir -p "${OUTPUTDIR}/Unknown Artist/Unknown Album" && touch "${OUTPUTDIR}/Unknown Artist/Unknown Album/01 - Track 1.flac" ;;
+    fail)    exit 3 ;;
+esac
+exit 0

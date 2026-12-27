@@ -1,13 +1,12 @@
 name: "CD Ripper"
 description: "Rippt Audio-CDs automatisch nach dem Einlegen als FLAC (mit CDDB-Tags) auf einen Netzwerkspeicher unter /media - fuer Music Assistant"
-version: "1.0.1"
+version: "1.0.2"
 slug: "cd_ripper"
 url: "https://github.com/Quitte007/haos-claude-code"
 init: false
 arch:
   - amd64
 startup: services
-boot: auto
 
 # Optisches Laufwerk. sr0 = Blockgeraet (cdparanoia/cd-discid/eject),
 # sg* = SCSI-generic (manche Laufwerke brauchen es fuer Lesebefehle).
@@ -26,7 +25,7 @@ options:
   inbox_dir: "/media/musik/inbox"
   require_mount: "/media/musik"
   format: "flac"
-  cddb_url: "http://gnudb.gnudb.org/~cddb/cddb.cgi"
+  cddb_url: "https://gnudb.gnudb.org/~cddb/cddb.cgi"
   paranoia: true
   eject_when_done: true
   poll_seconds: 10

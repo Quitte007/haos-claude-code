@@ -1,6 +1,12 @@
 * text=auto
 *.sh text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf
 claude-code/rootfs/etc/services.d/*/run text eol=lf
 claude-code/rootfs/etc/services.d/*/finish text eol=lf
 airconnect/rootfs/etc/services.d/*/run text eol=lf
 airconnect/rootfs/etc/services.d/*/finish text eol=lf
+cd-ripper/rootfs/etc/services.d/*/run text eol=lf
+cd-ripper/rootfs/etc/services.d/*/finish text eol=lf
+cd-ripper/rootfs/usr/local/bin/* text eol=lf

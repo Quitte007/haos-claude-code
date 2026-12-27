@@ -1,0 +1,6 @@
+# hadolint-Konfiguration fuer alle Add-ons
+ignored:
+  # apk-Pakete werden bewusst nicht versioniert: das Alpine-Repo des
+  # gepinnten Base-Images haelt nur die jeweils aktuelle Paketversion vor,
+  # ein Pin wuerde den Build nach jedem Alpine-Sicherheitsupdate brechen.
+  - DL3018

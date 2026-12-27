@@ -1,2 +1,9 @@
 #!/usr/bin/with-contenv bashio
+# Endet ttyd mit Fehler (z.B. kein terminal_password -> bashio::exit.nok),
+# wird das Add-on angehalten statt ttyd endlos neu zu starten.
+if [[ "${1}" -ne 0 ]] && [[ "${1}" -ne 256 ]]; then
+    bashio::log.warning "ttyd beendet mit Code ${1} - Add-on wird angehalten (Log oben lesen)"
+    echo "${1}" > /run/s6-linux-init-container-results/exitcode
+    exec /run/s6/basedir/bin/halt
+fi
 bashio::log.info "ttyd terminated"

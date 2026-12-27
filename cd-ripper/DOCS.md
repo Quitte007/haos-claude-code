@@ -27,6 +27,6 @@ Music Assistant: Unter Einstellungen > Music Assistant > Provider einen
 
 ## Hinweise
 - Unbekannte CDs bleiben im Wartebereich unter `<Disc-ID>_<Zeit>/Unknown Artist/` - von Hand benennen oder z.B. mit MusicBrainz Picard taggen und in die Bibliothek verschieben.
-- Ist der Netzwerkspeicher nicht eingebunden, lehnt das Add-on den Rip ab und laesst die CD im Laufwerk. Nach dem Einbinden das Add-on neu starten.
+- Ist der Netzwerkspeicher nicht eingebunden, lehnt das Add-on den Rip ab und laesst die CD im Laufwerk. Das Add-on prueft den Mount bei jeder erkannten CD erneut: Nach dem Einbinden die CD einfach neu einlegen (kein Neustart noetig).
 - Eine Spur dauert mit Paranoia ca. 1-3 min, je nach Laufwerk und Zustand.
 - Das Log zeigt Fortschritt und Fehler (Add-on > Protokoll).

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "dependencyDashboard": true,
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "description": "Claude Code: kein Automerge, jede neue Version auf HAOS testen",
+      "matchPackageNames": ["@anthropic-ai/claude-code"],
+      "automerge": false,
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Base-Image in build.yaml und Dockerfile gemeinsam aktualisieren",
+      "matchPackageNames": ["ghcr.io/hassio-addons/base"],
+      "groupName": "hassio-addons base image"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Claude Code CLI (ARG CLAUDE_CODE_VERSION im Dockerfile)",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["ARG CLAUDE_CODE_VERSION=(?<currentValue>\\S+)"],
+      "depNameTemplate": "@anthropic-ai/claude-code",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "AirConnect (ARG AIRCONNECT_VERSION im Dockerfile)",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["ARG AIRCONNECT_VERSION=(?<currentValue>\\S+)"],
+      "depNameTemplate": "philippe44/AirConnect",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Base-Image in build.yaml",
+      "managerFilePatterns": ["/(^|/)build\\.yaml$/"],
+      "matchStrings": ["(?<depName>ghcr\\.io/hassio-addons/base):(?<currentValue>[0-9.]+)"],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

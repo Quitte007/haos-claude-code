@@ -1,6 +1,9 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/base:16.3.2
 FROM ${BUILD_FROM}
 
+# Pipes in RUN sollen bei Fehlern abbrechen (hadolint DL4006)
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+
 # AirConnect-Version pinnen — bei Updates hier bumpen (+ config.yaml Version)
 ARG AIRCONNECT_VERSION=1.10.1
 

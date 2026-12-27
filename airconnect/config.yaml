@@ -1,6 +1,6 @@
 name: "AirConnect"
 description: "AirPlay-Bridge: macht Chromecast- (aircast) und UPnP/Sonos-Geräte (airupnp) als AirPlay-Speaker sichtbar — z.B. für Music Assistant AirPlay Sync Groups"
-version: "1.0.1"
+version: "1.0.2"
 slug: "airconnect"
 url: "https://github.com/Quitte007/haos-claude-code"
 init: false
@@ -10,7 +10,6 @@ arch:
   - armhf
   - armv7
 startup: services
-boot: auto
 
 # host_network ist Pflicht: AirPlay (mDNS/Bonjour) und Cast/UPnP-Discovery (SSDP)
 # funktionieren nicht hinter Docker-NAT

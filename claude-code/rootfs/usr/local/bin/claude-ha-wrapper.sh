@@ -33,7 +33,7 @@ fi
 export TMUX_CONFIG=/data/.tmux.conf
 
 # Set working directory to HA config (path differs across HA versions)
-cd /homeassistant 2>/dev/null || cd /config 2>/dev/null || cd /data
+cd /homeassistant 2>/dev/null || cd /config 2>/dev/null || cd /data || exit 1
 
 # Detect whether we're authenticated (subscription login or API key)
 LOGGED_IN=0
