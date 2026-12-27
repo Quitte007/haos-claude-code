@@ -66,8 +66,8 @@ jobs:
   addon-linter:
     name: addon-linter (${{ matrix.addon }})
     runs-on: ubuntu-latest
-    # claude-code: bekannte Befunde (full_access + devices, config + addon_config),
-    # bewusst nicht in 1.11.0 behoben (Rechte/Pfade nur mit HAOS-Test aendern),
+    # claude-code: bekannter Befund config + addon_config (-> homeassistant_config),
+    # bewusst nicht in 1.11.0 behoben (Pfadwechsel /config nur mit HAOS-Test),
     # siehe claude-code/RECHTE-1.11.0.md. Job laeuft, blockiert aber nicht.
     continue-on-error: ${{ matrix.addon == 'claude-code' }}
     strategy:

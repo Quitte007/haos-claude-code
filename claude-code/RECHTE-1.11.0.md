@@ -59,10 +59,12 @@ Jeder Schritt einzeln auf HAOS testen: `smartctl -a /dev/sda`, `lsblk`, `findmnt
 
 ## Befunde des Add-on-Linters (CI), bewusst offen
 
-`frenck/action-addon-linter` meldet für claude-code zwei Fehler, die 1.11.0 nicht behebt:
+`frenck/action-addon-linter` meldet für claude-code folgende Befunde:
 
-- **`full_access` zusammen mit `devices`**: Die `devices`-Liste ist neben `full_access` überflüssig.
-  Sie bleibt, damit sie greift, sobald `full_access` in einem Folge-PR entfällt (Schritt 4 oben).
+- ~~**`full_access` zusammen mit `devices`**~~: behoben. Die `devices`-Liste war neben `full_access`
+  überflüssig und ist entfernt. Für Schritt 4 oben (falls `full_access` entfällt) steht sie in
+  `claude-code/config.yaml` von 1.10.0 (`git show f4842f1:claude-code/config.yaml`).
+- ~~**Architekturen `armhf`/`armv7`**~~: behoben, entfernt (von Home Assistant seit 2025.12 nicht mehr unterstützt).
 - **`config` und `addon_config` gleichzeitig gemappt**: Der Linter empfiehlt `homeassistant_config`.
   Das ändert den Pfad im Container von `/config` auf `/homeassistant`. Wrapper und Template
   müssten mitziehen, und das braucht einen HAOS-Test. Folge-PR.

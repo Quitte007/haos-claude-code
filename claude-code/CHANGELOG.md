@@ -26,6 +26,8 @@ Rechte und Start:
 - `hassio_role: admin` → `manager`. Details in RECHTE-1.11.0.md und ANNAHMEN-1.11.0.md.
 - `boot: manual` → `manual_only`: Autostart ist aus und lässt sich nicht einschalten.
 - Hardware- und Systemrechte unverändert, Bestandsaufnahme in RECHTE-1.11.0.md.
+- Die `devices`-Liste entfällt: neben `full_access` war sie wirkungslos (Linter-Befund).
+- Architekturen `armhf` und `armv7` entfallen (von Home Assistant seit 2025.12 nicht mehr unterstützt).
 
 Build und Bedienung:
 
