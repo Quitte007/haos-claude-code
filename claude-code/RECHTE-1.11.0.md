@@ -39,7 +39,7 @@ Security-Rating laut HA-Doku (contributors.home-assistant.io/apps/reference/secu
 | `map: backup:rw` | v1.0.0 | Backups lesen/anlegen | Keine Backup-Verwaltung aus dem Terminal | Auf `ro` prüfen (Backups legt die Supervisor-API an) |
 | `map: all_addon_configs:rw` | v1.7.0 (ro), v1.10.0 (rw) | Konfiguration anderer Add-ons direkt bearbeiten | Nur noch lesend bzw. gar nicht | Auf `ro` zurück, Schreiben über die Supervisor-API (`/addons/<slug>/options`) |
 | `map: addons:ro` | v1.7.0 | Lokale Add-on-Quellen lesen | – | Behalten (nur lesend) |
-| `map: share, media, addon_config (rw); ssl (ro)` | v1.0.0 | Datenaustausch, Medien, eigene Konfiguration | – | Behalten |
+| `map: share, media (rw); ssl (ro)` | v1.0.0 | Datenaustausch, Medien | – | Behalten. `addon_config` ist ab 1.11.1 entfernt (kollidierte mit `config`; eigene Konfiguration bleibt über `/addon_configs` erreichbar) |
 | `hassio_role` | admin seit v1.10.0, **manager ab 1.11.0** | Supervisor-API: Add-ons, Core, Backups, Host, OS | Mit manager entfallen nur Protection Mode, Datadisk-Wipe, Host-SSH-Keys und `/mounts` (siehe ANNAHMEN-1.11.0.md) | Bei Bedarf `/mounts` (Lesen) eigens begründen. Kein Weg zurück zu admin ohne Begründung |
 | `homeassistant_api`, `hassio_api` | v1.0.0 | Core-REST-API und Supervisor-API über `http://supervisor` | Add-on kann HA nicht mehr steuern | Behalten |
 | `host_network` | v1.7.0, **entfernt in 1.11.0** | Hatte nur den Nebeneffekt, Host-Interfaces mit `ip` zu sehen; öffnete Port 7681 im LAN | `ip addr` zeigt nur noch das Container-Netz | Nicht wieder einführen |
@@ -65,8 +65,11 @@ Jeder Schritt einzeln auf HAOS testen: `smartctl -a /dev/sda`, `lsblk`, `findmnt
   überflüssig und ist entfernt. Für Schritt 4 oben (falls `full_access` entfällt) steht sie in
   `claude-code/config.yaml` von 1.10.0 (`git show f4842f1:claude-code/config.yaml`).
 - ~~**Architekturen `armhf`/`armv7`**~~: behoben, entfernt (von Home Assistant seit 2025.12 nicht mehr unterstützt).
-- **`config` und `addon_config` gleichzeitig gemappt**: Der Linter empfiehlt `homeassistant_config`.
-  Das ändert den Pfad im Container von `/config` auf `/homeassistant`. Wrapper und Template
-  müssten mitziehen, und das braucht einen HAOS-Test. Folge-PR.
+- ~~**`config` und `addon_config` gleichzeitig gemappt**~~: behoben in 1.11.1, `addon_config` entfernt.
+- **Warnung `config` → `homeassistant_config`** (kein Fehler): bewusst offen. Der Umstieg verschiebt
+  die HA-Konfiguration nach `/homeassistant`, und `/config` würde zum eigenen Add-on-Ordner.
+  Bestehende `/data/CLAUDE.md` (wird nie überschrieben) und Nutzergewohnheiten nennen `/config`;
+  Claude könnte dann in den falschen Ordner schreiben. Nur mit Migrationsplan und HAOS-Test.
+- **Warnung `full_access`** (kein Fehler): siehe Schritt 4 oben.
 
-Der CI-Job für claude-code läuft deshalb mit `continue-on-error` und blockiert nicht.
+Der CI-Job für claude-code blockiert ab 1.11.1 wieder (kein `continue-on-error`).
