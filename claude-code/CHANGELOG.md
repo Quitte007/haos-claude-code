@@ -1,5 +1,15 @@
 # Changelog – Claude Code CLI
 
+## 1.11.1
+
+- `addon_config` aus `map` entfernt. Es kollidierte mit `config` (beide zielen auf `/config`);
+  im Container lag dort ohnehin die HA-Konfiguration. Pfade bleiben unverändert:
+  `/config` = HA-Konfiguration, `/addon_configs` = Konfiguration aller Add-ons (inkl. dieses).
+- CI: Der Add-on-Linter für claude-code blockiert wieder (kein `continue-on-error` mehr).
+- Bewusst offen: Umstieg `config` → `homeassistant_config` (Linter-Warnung). Er verschiebt die
+  HA-Konfiguration nach `/homeassistant`; bestehende `/data/CLAUDE.md` nennen aber `/config`,
+  und das Add-on überschreibt diese Datei nie. Das braucht einen eigenen Migrationsschritt.
+
 ## 1.11.0 „Werkbank“
 
 **Sicherheitsupdate. Alle Nutzer von ≤ 1.10.0 sollten aktualisieren.**
